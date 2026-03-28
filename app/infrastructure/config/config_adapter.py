@@ -1,6 +1,6 @@
 from typing import List
 
-from app.application.interface.config import ConfigPort
+from app.application.port.config import ConfigPort
 from app.application.dto.bot_config_dto import BotConfigDTO
 from app.application.dto.company_config_dto import CompanyConfigDTO
 from app.infrastructure.config.settings import Settings

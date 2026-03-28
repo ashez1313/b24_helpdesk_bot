@@ -1,5 +1,5 @@
 import asyncio
-from app.application.interface.config import ConfigPort
+from app.application.port.config import ConfigPort
 
 
 class EventFetcher:
@@ -8,8 +8,9 @@ class EventFetcher:
         self._config = config
 
     async def run(self):
-        interval = self._config.get_poll_interval()
+        interval_ms = self._config.get_poll_interval()
+        interval_seconds = interval_ms / 1000
 
         while True:
-            print(f"Fetching events (TIMEOUT: {interval}s)...")
-            await asyncio.sleep(interval)
+            print(f"Fetching events (timeout: {interval_seconds} s)...")
+            await asyncio.sleep(interval_seconds)

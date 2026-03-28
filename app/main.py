@@ -9,15 +9,16 @@ from app.infrastructure.config.exceptions import ConfigValidationError
 async def main():
     container = build_container()
 
+    config = container.resolve("config")
+    bot = container.resolve("bot_client")
+
+    register_bot = container.resolve("register_bot_use_case")
+
+    bot = await register_bot.execute()
+    print("BOT:", bot)
+
     fetcher = container.resolve("event_fetcher")
     worker = container.resolve("worker")
-    config = container.resolve("config")
-
-    bitrix = container.resolve("bitrix_client")
-    config = container.resolve("config")
-
-    bot = await bitrix.get_bot(config.get_bot_config().code)
-    print("BOT:", bot)
 
     await asyncio.gather(
         fetcher.run(),

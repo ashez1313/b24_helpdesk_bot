@@ -3,7 +3,8 @@ from typing import Callable, Any
 from app.infrastructure.config.settings import Settings
 from app.infrastructure.config.config_adapter import ConfigAdapter
 from app.infrastructure.config.json_loader import JsonLoader
-from app.infrastructure.bitrix.bitrix_client import BitrixClient
+from app.infrastructure.bitrix.bot_client import BitrixBotClient
+from app.application.use_case.register_bot_use_case import RegisterBotUseCase
 from app.presentation.fetcher.event_fetcher import EventFetcher
 from app.presentation.worker.worker import Worker
 
@@ -42,6 +43,7 @@ def build_container():
         lambda c: JsonLoader(),
     )
 
+    # common config
     container.register(
         "config",
         lambda c: ConfigAdapter(
@@ -50,6 +52,7 @@ def build_container():
         ),
     )
 
+    # event fetcher
     container.register(
         "event_fetcher",
         lambda c: EventFetcher(
@@ -57,15 +60,24 @@ def build_container():
         ),
     )
 
+    # queue worker
     container.register(
         "worker",
         lambda c: Worker(),
     )
 
+    # bitrix client
     container.register(
-        "bitrix_client",
-        lambda c: BitrixClient(
-            c.resolve("settings"),
+        "bot_client",
+        lambda c: BitrixBotClient(c.resolve("settings")),
+    )
+
+    # register bot
+    container.register(
+        "register_bot_use_case",
+        lambda c: RegisterBotUseCase(
+            bot_client=c.resolve("bot_client"),
+            config=c.resolve("config"),
         ),
     )
 

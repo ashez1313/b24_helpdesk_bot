@@ -5,16 +5,24 @@ from urllib.parse import urlparse
 
 from app.infrastructure.config.exceptions import ConfigValidationError
 
-
 load_dotenv()
 
 
 class Settings(BaseModel):
-    bitrix_webhook: str = Field(alias="BITRIX_WEBHOOK")
-    tickets_entity_type_id: int | None = Field(default=None, alias="TICKETS_ENTITY_TYPE_ID")
-    packages_entity_type_id: int | None = Field(default=None, alias="PACKAGES_ENTITY_TYPE_ID")
+    max_retries: int = Field(default=3, alias="MAX_RETRIES")
+    poll_interval: int = Field(default=5000, alias="POLL_INTERVAL")  # ms
+    rest_delay: int = Field(default=500, alias="REST_DELAY")  # ms
+    retry_delay: int = Field(default=500, alias="RETRY_DELAY")  # ms
+
     redis_url: str = Field(alias="REDIS_URL")
-    poll_interval: int = Field(default=5, alias="POLL_INTERVAL")
+    bitrix_webhook: str = Field(alias="BITRIX_WEBHOOK")
+    bot_token: str | None = Field(default=None, alias="BOT_TOKEN")
+
+    tickets_entity_type_id: int | None = Field(
+        default=None, alias="TICKETS_ENTITY_TYPE_ID"
+    )
+
+    # --- validators ---
 
     @field_validator("bitrix_webhook")
     @classmethod
@@ -26,14 +34,37 @@ class Settings(BaseModel):
         if not parsed.scheme or not parsed.netloc:
             raise ValueError("BITRIX_WEBHOOK must be a valid URL")
 
+        return v.rstrip("/")
+
+    @field_validator("redis_url")
+    @classmethod
+    def validate_redis_url(cls, v: str):
+        if not v:
+            raise ValueError("REDIS_URL is empty")
         return v
 
-    @field_validator("poll_interval")
+    @field_validator("poll_interval", "rest_delay", "retry_delay")
     @classmethod
-    def validate_poll_interval(cls, v: int):
+    def validate_positive_ms(cls, v: int, info):
         if v <= 0:
-            raise ValueError("POLL_INTERVAL must be greater than 0")
+            raise ValueError(f"{info.field_name.upper()} must be > 0")
         return v
+
+    @field_validator("max_retries")
+    @classmethod
+    def validate_max_retries(cls, v: int):
+        if v <= 0:
+            raise ValueError("MAX_RETRIES must be greater than 0")
+        return v
+
+    @field_validator("bot_token")
+    @classmethod
+    def validate_bot_token(cls, v: str | None):
+        if not v:
+            raise ValueError("BOT_TOKEN is required for bot client")
+        return v
+
+    # --- loader ---
 
     @classmethod
     def load(cls) -> "Settings":
@@ -46,9 +77,6 @@ class Settings(BaseModel):
 
         if settings.tickets_entity_type_id is None:
             errors.append("TICKETS_ENTITY_TYPE_ID is not set")
-
-        if settings.packages_entity_type_id is None:
-            errors.append("PACKAGES_ENTITY_TYPE_ID is not set")
 
         if errors:
             raise ConfigValidationError(

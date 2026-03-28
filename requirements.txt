@@ -1,4 +1,4 @@
-fast_bitrix24
+httpx>=0.24
 redis>=5.0
 pydantic>=2.0
 python-dotenv
