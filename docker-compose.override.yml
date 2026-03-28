@@ -1,0 +1,9 @@
+version: "3.9"
+
+services:
+  bot:
+    volumes:
+      - .:/app:cached
+      - ./log:/app/log
+      - .env:/app/.env
+    command: ./docker-entrypoint.sh

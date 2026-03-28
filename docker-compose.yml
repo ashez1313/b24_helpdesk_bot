@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:8
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      args:
+        PYPI_INDEX_URL: ${PYPI_INDEX_URL}
+        dockerfile: Dockerfile
+    env_file:
+      - .env
+    container_name: b24_ticket_bot
+    depends_on:
+      - redis
+    environment:
+      REDIS_URL: redis://redis:6379
+      BITRIX_WEBHOOK: ${BITRIX_WEBHOOK}
+      BOT_TOKEN: ${BOT_TOKEN}
+      POLL_INTERVAL: ${POLL_INTERVAL:-5000}
+      REST_DELAY: ${REST_DELAY:-500}
+      RETRY_DELAY: ${RETRY_DELAY:-500}
+      MAX_RETRIES: ${MAX_RETRIES:-3}
+      TICKETS_ENTITY_TYPE_ID: ${TICKETS_ENTITY_TYPE_ID}
+      ENABLE_FILE_LOG: ${ENABLE_FILE_LOG:-false}
+      ENABLE_CLI_LOG: ${ENABLE_CLI_LOG:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: python -m app.main
+    restart: unless-stopped
+
+volumes:
+  redis_data:
