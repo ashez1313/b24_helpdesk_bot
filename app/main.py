@@ -10,8 +10,6 @@ async def main():
     container = build_container()
 
     config = container.resolve("config")
-    bot = container.resolve("bot_client")
-
     register_bot = container.resolve("register_bot_use_case")
 
     bot = await register_bot.execute()
