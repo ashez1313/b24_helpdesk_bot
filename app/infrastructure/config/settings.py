@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from dotenv import load_dotenv
 import os
+from urllib.parse import urlparse
 
 from app.infrastructure.config.exceptions import ConfigValidationError
 
@@ -14,6 +15,25 @@ class Settings(BaseModel):
     packages_entity_type_id: int | None = Field(default=None, alias="PACKAGES_ENTITY_TYPE_ID")
     redis_url: str = Field(alias="REDIS_URL")
     poll_interval: int = Field(default=5, alias="POLL_INTERVAL")
+
+    @field_validator("bitrix_webhook")
+    @classmethod
+    def validate_webhook(cls, v: str):
+        if not v:
+            raise ValueError("BITRIX_WEBHOOK is empty")
+
+        parsed = urlparse(v)
+        if not parsed.scheme or not parsed.netloc:
+            raise ValueError("BITRIX_WEBHOOK must be a valid URL")
+
+        return v
+
+    @field_validator("poll_interval")
+    @classmethod
+    def validate_poll_interval(cls, v: int):
+        if v <= 0:
+            raise ValueError("POLL_INTERVAL must be greater than 0")
+        return v
 
     @classmethod
     def load(cls) -> "Settings":

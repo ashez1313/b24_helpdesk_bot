@@ -1,5 +1,12 @@
 from typing import Callable, Any
 
+from app.infrastructure.config.settings import Settings
+from app.infrastructure.config.config_adapter import ConfigAdapter
+from app.infrastructure.config.json_loader import JsonLoader
+from app.infrastructure.bitrix.bitrix_client import BitrixClient
+from app.presentation.fetcher.event_fetcher import EventFetcher
+from app.presentation.worker.worker import Worker
+
 
 class Container:
     def __init__(self):
@@ -23,22 +30,25 @@ class Container:
 def build_container():
     container = Container()
 
-    from app.infrastructure.config.settings import Settings
-    from app.infrastructure.config.config_adapter import ConfigAdapter
-
-    # app settings
+    # app env settings
     container.register(
         "settings",
         lambda c: Settings.load(),
     )
 
+    # json settings from config files
     container.register(
-        "config",
-        lambda c: ConfigAdapter(c.resolve("settings")),
+        "json_loader",
+        lambda c: JsonLoader(),
     )
 
-    from app.presentation.fetcher.event_fetcher import EventFetcher
-    from app.presentation.worker.worker import Worker
+    container.register(
+        "config",
+        lambda c: ConfigAdapter(
+            c.resolve("settings"),
+            c.resolve("json_loader"),
+        ),
+    )
 
     container.register(
         "event_fetcher",
@@ -50,6 +60,13 @@ def build_container():
     container.register(
         "worker",
         lambda c: Worker(),
+    )
+
+    container.register(
+        "bitrix_client",
+        lambda c: BitrixClient(
+            c.resolve("settings"),
+        ),
     )
 
     return container
