@@ -1,0 +1,12 @@
+{
+    "code": "helpdesk_bot",
+    "properties": {
+        "name": "Helpdesk Bot",
+        "workPosition": "Бот Helpdesk"
+    },
+    "type": "bot",
+    "eventMode": "fetch",
+    "isSupportOpenline": true,
+    "isReactionsEnabled": true,
+    "backgroundId": "steel"
+}

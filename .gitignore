@@ -1,0 +1,7 @@
+.venv/
+__pycache__
+.bash_history
+.bashrc
+.idea
+.vscode
+.env
