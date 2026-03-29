@@ -29,6 +29,12 @@ class Worker:
                 continue
 
             try:
+                dialog_id = item.get("data", {}).get("chat", {}).get("dialogId")
+
+                # typing...
+                if dialog_id:   
+                    await self._bot_client.send_input_action(dialog_id)
+
                 await self._router.route(item, self._bot_client)
             except Exception as e:
                 logger.error(f"Event processing failed: {e}")

@@ -82,6 +82,15 @@ class BitrixBotClient(BitrixBotClientPort):
             "next_offset": result.get("nextOffset"),
         }
 
+    async def send_input_action(self, dialog_id: str):
+        payload = {
+            "botId": self._bot_id,
+            "botToken": self._bot_token,
+            "dialogId": dialog_id
+        }
+
+        await self._call("imbot.v2.Chat.InputAction.notify", payload)
+
     async def send_message(self, dialog_id: str, message: str):
         payload = {
             "botId": self._bot_id,
@@ -92,6 +101,6 @@ class BitrixBotClient(BitrixBotClientPort):
             },
         }
 
-        logger.warning(f"sending message payload: {payload}")
+        logger.debug(f"sending message payload: {payload}")
 
         await self._call("imbot.v2.Chat.Message.send", payload)

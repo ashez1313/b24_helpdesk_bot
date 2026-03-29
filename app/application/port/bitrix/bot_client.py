@@ -21,5 +21,9 @@ class BitrixBotClientPort(ABC):
         pass
 
     @abstractmethod
+    async def send_input_action(self, dialog_id: str) -> None:
+        pass
+
+    @abstractmethod
     async def send_message(self, dialog_id: str, message: str) -> None:
         pass
