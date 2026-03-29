@@ -3,11 +3,14 @@ from typing import Callable, Any
 from app.infrastructure.config.settings import Settings
 from app.infrastructure.config.config_adapter import ConfigAdapter
 from app.infrastructure.config.json_loader import JsonLoader
+from app.infrastructure.queue.redis.event_queue import RedisEventQueue
+from app.infrastructure.config.chat_auth import ChatAuthenticator
 from app.infrastructure.bitrix.bot_client import BitrixBotClient
 from app.application.event.event_router import EventRouter
+from app.application.event.command.command_factory import CommandFactory
+from app.application.use_case.reply_chat_use_case import ReplyChatUseCase
 from app.application.use_case.register_bot_use_case import RegisterBotUseCase
 from app.presentation.fetcher.event_fetcher import EventFetcher
-from app.infrastructure.queue.redis.event_queue import RedisEventQueue
 from app.presentation.worker.worker import Worker
 
 
@@ -76,19 +79,19 @@ def build_container():
         ),
     )
 
-    # event router
+    # command factory
+
     container.register(
-        "event_router",
-        lambda c: EventRouter(),
+        "command_factory",
+        lambda c: CommandFactory(),
     )
 
-    # worker
+    # -- auth
+
+    # chat auth
     container.register(
-        "worker",
-        lambda c: Worker(
-            event_queue=c.resolve("event_queue"),
-            router=c.resolve("event_router"),
-        ),
+        "chat_auth",
+        lambda c: ChatAuthenticator("config/chats.json"),
     )
 
     # -- use cases
@@ -99,6 +102,32 @@ def build_container():
         lambda c: RegisterBotUseCase(
             bot_client=c.resolve("bot_client"),
             config=c.resolve("config"),
+        ),
+    )
+
+    # reply to chat
+    container.register(
+        "reply_chat_use_case",
+        lambda c: ReplyChatUseCase(c.resolve("command_factory")),
+    )
+
+    # -- routing
+
+    # event router
+    container.register(
+        "event_router",
+        lambda c: EventRouter(c.resolve("chat_auth"), c.resolve("reply_chat_use_case")),
+    )
+
+    # -- workers
+
+    # worker
+    container.register(
+        "worker",
+        lambda c: Worker(
+            event_queue=c.resolve("event_queue"),
+            router=c.resolve("event_router"),
+            bot_client=c.resolve("bot_client"),
         ),
     )
 

@@ -1,0 +1,11 @@
+[
+    {
+        "type": "collab",
+        "company_id": 123,
+        "dialog_id": "chat456"
+    },
+    {
+        "type": "admin",
+        "dialog_id": "1011"
+    }
+]

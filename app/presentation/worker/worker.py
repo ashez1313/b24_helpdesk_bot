@@ -3,6 +3,7 @@ import logging
 
 from app.application.port.event_queue import EventQueuePort
 from app.application.event.event_router import EventRouter
+from app.application.port.bitrix.bot_client import BitrixBotClientPort
 
 
 logger = logging.getLogger(__name__)
@@ -13,9 +14,11 @@ class Worker:
         self,
         event_queue: EventQueuePort,
         router: EventRouter,
+        bot_client: BitrixBotClientPort,
     ):
         self._event_queue = event_queue
         self._router = router
+        self._bot_client = bot_client
 
     async def run(self):
         while True:
@@ -25,12 +28,7 @@ class Worker:
                 await asyncio.sleep(1)
                 continue
 
-            event = self._router.resolve(item)
-
-            if not event:
-                continue
-
             try:
-                await event.handle()
+                await self._router.route(item, self._bot_client)
             except Exception as e:
                 logger.error(f"Event processing failed: {e}")

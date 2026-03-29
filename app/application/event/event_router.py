@@ -1,10 +1,15 @@
+import logging
 from typing import Type
 
 from app.application.event.base_event import BaseEvent
-from app.application.event.types.bot.join_chat import BotJoinChatEvent
-from app.application.event.types.bot.message_add import BotMessageAddEvent
-from app.application.event.types.bot.command_add import BotCommandAddEvent
-from app.application.event.types.bot.delete import BotDeleteEvent
+from app.application.event.type.bot.join_chat import BotJoinChatEvent
+from app.application.event.type.bot.message_add import BotMessageAddEvent
+from app.application.event.type.bot.command_add import BotCommandAddEvent
+from app.application.event.type.bot.delete import BotDeleteEvent
+from app.infrastructure.config.chat_auth import ChatAuthenticator
+from app.application.use_case.reply_chat_use_case import ReplyChatUseCase
+
+logger = logging.getLogger(__name__)
 
 
 class EventRouter:
@@ -16,11 +21,36 @@ class EventRouter:
         "ONIMBOTV2DELETE": BotDeleteEvent,
     }
 
-    def resolve(self, raw_event: dict) -> BaseEvent | None:
+    def __init__(self, chat_auth: ChatAuthenticator, use_cases: ReplyChatUseCase):
+        self.chat_auth = chat_auth
+        self.use_cases = use_cases
+
+    async def route(self, raw_event: dict, bot_client):
         event_type = raw_event.get("type")
         cls = self._map.get(event_type)
 
         if not cls:
-            return None
+            logger.warning(f"Unknown event type: {event_type}")
+            return
 
-        return cls(raw_event)
+        event: BaseEvent = cls(raw_event)
+        dialog_id = event.data.get("chat", {}).get("dialogId")
+
+        # -- auth
+        chat_cfg = self.chat_auth.authenticate(dialog_id)
+
+        if not chat_cfg:
+            await bot_client.send_message(
+                dialog_id=dialog_id,
+                message="Unauthorized chat. Access denied."
+            )
+            return
+
+        # -- route by event type
+        if isinstance(event, (BotJoinChatEvent, BotMessageAddEvent)):
+            response = await self.use_cases.handle_greeting(event, chat_cfg)
+            await bot_client.send_message(dialog_id=response.dialog_id, message=response.text)
+
+        elif isinstance(event, BotCommandAddEvent):
+            response = await self.use_cases.handle_command(event, chat_cfg)
+            await bot_client.send_message(dialog_id=response.dialog_id, message=response.text)

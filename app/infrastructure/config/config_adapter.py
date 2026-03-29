@@ -2,7 +2,7 @@ from typing import List
 
 from app.application.port.config import ConfigPort
 from app.application.dto.bot_config_dto import BotConfigDTO
-from app.application.dto.company_config_dto import CompanyConfigDTO
+from app.application.dto.chat_config_dto import ChatConfigDTO
 from app.infrastructure.config.settings import Settings
 from app.infrastructure.config.json_loader import JsonLoader
 
@@ -25,8 +25,8 @@ class ConfigAdapter(ConfigPort):
             self._bot_config = BotConfigDTO(**data)
         return self._bot_config
 
-    def get_companies(self) -> List[CompanyConfigDTO]:
+    def get_chat_config(self) -> List[ChatConfigDTO]:
         if self._companies is None:
-            data = self._json_loader.load("config/companies.json")
-            self._companies = [CompanyConfigDTO(**item) for item in data]
+            data = self._json_loader.load("config/chats.json")
+            self._companies = [ChatConfigDTO(**item) for item in data]
         return self._companies

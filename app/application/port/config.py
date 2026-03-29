@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import List
 
 from app.application.dto.bot_config_dto import BotConfigDTO
-from app.application.dto.company_config_dto import CompanyConfigDTO
+from app.application.dto.chat_config_dto import ChatConfigDTO
 
 
 class ConfigPort(ABC):
@@ -16,5 +16,5 @@ class ConfigPort(ABC):
         pass
 
     @abstractmethod
-    def get_companies(self) -> List[CompanyConfigDTO]:
+    def get_chat_config(self) -> List[ChatConfigDTO]:
         pass
