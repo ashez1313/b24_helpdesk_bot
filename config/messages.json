@@ -11,8 +11,8 @@
             }
         },
         "ticket": {
-            "list_btn": {
-                "text": "📝 Список тикетов"
+            "last_tickets_btn": {
+                "text": "📝 Последние тикеты"
             }
         }
     },
@@ -28,8 +28,8 @@
             }
         },
         "ticket": {
-            "list_btn": {
-                "text": "📝 Ticket list"
+            "last_tickets_btn": {
+                "text": "📝 Last tickets"
             }
         }
     }

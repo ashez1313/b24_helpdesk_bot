@@ -28,11 +28,11 @@ class ReplyChatUseCase:
         attach_text = msg_data.get("attach")
 
         btn_text = self.messages_provider.get(
-            "ticket", "list_btn", lang=lang).get("text", "")
+            "ticket", "last_tickets_btn", lang=lang).get("text", "")
 
         keyboard = {
             "BUTTONS": [
-                {"TEXT": btn_text, "COMMAND": "/ticket_list"},
+                {"TEXT": btn_text, "COMMAND": "/last_tickets"},
             ]
         }
 

@@ -32,8 +32,8 @@ class RegisterBotUseCase:
         # register commands
         await self._bot_client.register_command(
             bot_id,
-            {"command": "ticket_list", "title": [
-                {"en": "Ticket List", "ru": "Список тикетов"}]}
+            {"command": "last_tickets", "title": [
+                {"en": "Last Tickets", "ru": "Последние тикеты"}]}
         )
 
         return bot_id
