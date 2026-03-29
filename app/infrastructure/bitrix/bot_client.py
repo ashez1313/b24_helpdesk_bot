@@ -61,21 +61,26 @@ class BitrixBotClient(BitrixBotClientPort):
         bots = result.get("bots", [])
         return bots[0] if bots else None
 
-    async def get_events(self, last_id: int | None = None):
+    async def get_events(self, offset: int | None = None):
         """
         Fetch events for the bot.
 
-        :param last_id: optional, id of last processed event
+        :param offset: optional, id of last processed event
         """
-        payload: dict[str, Any] = {
+        payload = {
             "botId": self._bot_id,
             "botToken": self._bot_token,
         }
 
+        if offset is not None:
+            payload["offset"] = offset
+
         result = await self._call("imbot.v2.Event.get", payload)
 
-        print(f"Result: {result}")
-        return result.get("events", [])
+        return {
+            "events": result.get("events", []),
+            "next_offset": result.get("nextOffset"),
+        }
 
     async def send_message(self, chat_id: int, message: str):
         await self._call(

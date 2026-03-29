@@ -4,6 +4,7 @@ from app.infrastructure.config.settings import Settings
 from app.infrastructure.config.config_adapter import ConfigAdapter
 from app.infrastructure.config.json_loader import JsonLoader
 from app.infrastructure.bitrix.bot_client import BitrixBotClient
+from app.application.event.event_router import EventRouter
 from app.application.use_case.register_bot_use_case import RegisterBotUseCase
 from app.presentation.fetcher.event_fetcher import EventFetcher
 from app.infrastructure.queue.redis.event_queue import RedisEventQueue
@@ -32,19 +33,19 @@ class Container:
 def build_container():
     container = Container()
 
-    # settings
+    # env settings loader
     container.register(
         "settings",
         lambda c: Settings.load(),
     )
 
-    # json loader
+    # json config settings loader
     container.register(
         "json_loader",
         lambda c: JsonLoader(),
     )
 
-    # config
+    # general config
     container.register(
         "config",
         lambda c: ConfigAdapter(
@@ -75,15 +76,24 @@ def build_container():
         ),
     )
 
+    # event router
+    container.register(
+        "event_router",
+        lambda c: EventRouter(),
+    )
+
     # worker
     container.register(
         "worker",
         lambda c: Worker(
             event_queue=c.resolve("event_queue"),
+            router=c.resolve("event_router"),
         ),
     )
 
-    # use case
+    # -- use cases
+
+    # register bot
     container.register(
         "register_bot_use_case",
         lambda c: RegisterBotUseCase(
