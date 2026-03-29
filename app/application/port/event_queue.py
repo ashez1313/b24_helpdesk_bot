@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
 
-class QueuePort(ABC):
+class EventQueuePort(ABC):
 
     @abstractmethod
     async def enqueue(self, item: dict):

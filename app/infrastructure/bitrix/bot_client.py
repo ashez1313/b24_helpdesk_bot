@@ -1,5 +1,3 @@
-# app/infrastructure/bitrix/bot_client.py
-
 import logging
 from typing import Dict, Any
 
@@ -17,12 +15,12 @@ logger = logging.getLogger(__name__)
 class BitrixBotClient(BitrixBotClientPort):
     def __init__(self, settings: Settings):
         self._bot_token = settings.bot_token
+        self._bot_id: int | None = None
 
-        # RetryPolicy: only network errors
         retry_policy = RetryPolicy(
             max_retries=settings.max_retries,
             base_delay_sec=settings.retry_delay / 1000,
-            retry_on=(httpx.RequestError, httpx.HTTPStatusError),
+            retry_on=(httpx.RequestError,),
         )
 
         rate_limiter = RateLimiter(
@@ -47,7 +45,8 @@ class BitrixBotClient(BitrixBotClientPort):
         }
 
         result = await self._call("imbot.v2.Bot.register", payload)
-        return result["users"][0]["id"]
+        self._bot_id = result["users"][0]["id"]
+        return self._bot_id
 
     async def register_command(self, bot_id: int, command: dict) -> None:
         payload = {
@@ -62,8 +61,20 @@ class BitrixBotClient(BitrixBotClientPort):
         bots = result.get("bots", [])
         return bots[0] if bots else None
 
-    async def get_events(self):
-        result = await self._call("imbot.v2.Event.get", {})
+    async def get_events(self, last_id: int | None = None):
+        """
+        Fetch events for the bot.
+
+        :param last_id: optional, id of last processed event
+        """
+        payload: dict[str, Any] = {
+            "botId": self._bot_id,
+            "botToken": self._bot_token,
+        }
+
+        result = await self._call("imbot.v2.Event.get", payload)
+
+        print(f"Result: {result}")
         return result.get("events", [])
 
     async def send_message(self, chat_id: int, message: str):

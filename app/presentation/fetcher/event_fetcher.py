@@ -1,16 +1,41 @@
 import asyncio
+import logging
+
 from app.application.port.config import ConfigPort
+from app.application.port.bitrix.bot_client import BitrixBotClientPort
+from app.application.port.event_queue import EventQueuePort
+
+
+logger = logging.getLogger(__name__)
 
 
 class EventFetcher:
 
-    def __init__(self, config: ConfigPort):
+    def __init__(
+        self,
+        config: ConfigPort,
+        bot_client: BitrixBotClientPort,
+        event_queue: EventQueuePort,
+    ):
         self._config = config
+        self._bot_client = bot_client
+        self._event_queue = event_queue
 
     async def run(self):
         interval_ms = self._config.get_poll_interval()
-        interval_seconds = interval_ms / 1000
+        interval_sec = interval_ms / 1000
 
         while True:
-            print(f"Fetching events (timeout: {interval_seconds} s)...")
-            await asyncio.sleep(interval_seconds)
+            try:
+                events = await self._bot_client.get_events()
+
+                if events:
+                    logger.info(f"Fetched {len(events)} events")
+
+                for event in events:
+                    await self._event_queue.enqueue(event)
+
+            except Exception as e:
+                logger.error(f"Event fetch error: {e}")
+
+            await asyncio.sleep(interval_sec)

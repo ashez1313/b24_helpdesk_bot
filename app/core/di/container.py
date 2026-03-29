@@ -6,6 +6,7 @@ from app.infrastructure.config.json_loader import JsonLoader
 from app.infrastructure.bitrix.bot_client import BitrixBotClient
 from app.application.use_case.register_bot_use_case import RegisterBotUseCase
 from app.presentation.fetcher.event_fetcher import EventFetcher
+from app.infrastructure.queue.redis.event_queue import RedisEventQueue
 from app.presentation.worker.worker import Worker
 
 
@@ -31,19 +32,19 @@ class Container:
 def build_container():
     container = Container()
 
-    # app env settings
+    # settings
     container.register(
         "settings",
         lambda c: Settings.load(),
     )
 
-    # json settings from config files
+    # json loader
     container.register(
         "json_loader",
         lambda c: JsonLoader(),
     )
 
-    # common config
+    # config
     container.register(
         "config",
         lambda c: ConfigAdapter(
@@ -52,27 +53,37 @@ def build_container():
         ),
     )
 
-    # event fetcher
-    container.register(
-        "event_fetcher",
-        lambda c: EventFetcher(
-            config=c.resolve("config"),
-        ),
-    )
-
-    # queue worker
-    container.register(
-        "worker",
-        lambda c: Worker(),
-    )
-
-    # bitrix client
+    # bot client
     container.register(
         "bot_client",
         lambda c: BitrixBotClient(c.resolve("settings")),
     )
 
-    # register bot
+    # event queue
+    container.register(
+        "event_queue",
+        lambda c: RedisEventQueue(c.resolve("settings")),
+    )
+
+    # event fetcher
+    container.register(
+        "event_fetcher",
+        lambda c: EventFetcher(
+            config=c.resolve("config"),
+            bot_client=c.resolve("bot_client"),
+            event_queue=c.resolve("event_queue"),
+        ),
+    )
+
+    # worker
+    container.register(
+        "worker",
+        lambda c: Worker(
+            event_queue=c.resolve("event_queue"),
+        ),
+    )
+
+    # use case
     container.register(
         "register_bot_use_case",
         lambda c: RegisterBotUseCase(
