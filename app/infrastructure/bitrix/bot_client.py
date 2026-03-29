@@ -92,6 +92,18 @@ class BitrixBotClient(BitrixBotClientPort):
 
         await self._call("imbot.v2.Chat.InputAction.notify", payload)
 
+    async def get_company_title(self, company_id: int) -> str | None:
+        payload = {
+            "id": company_id
+        }
+
+        try:
+            result = await self._call("crm.company.get", payload)
+            return result.get("TITLE")
+        except Exception as e:
+            logger.error(f"[Bitrix] Failed to fetch company {company_id}: {e}")
+            return None
+
     async def send_message(self, response: ChatResponseDTO):
         """
         Send message to Bitrix24 chat using ChatResponseDTO.

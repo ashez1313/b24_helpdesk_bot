@@ -117,7 +117,8 @@ def build_container():
         "reply_chat_use_case",
         lambda c: ReplyChatUseCase(
             command_factory=c.resolve("command_factory"),
-            messages_provider=c.resolve("messages_provider")
+            messages_provider=c.resolve("messages_provider"),
+            bot_client=c.resolve("bot_client"),
         ),
     )
 

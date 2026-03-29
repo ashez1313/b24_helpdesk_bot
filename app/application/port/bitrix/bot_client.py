@@ -26,5 +26,9 @@ class BitrixBotClientPort(ABC):
         pass
 
     @abstractmethod
+    async def get_company_title(self, company_id: int) -> str | None:
+        pass
+
+    @abstractmethod
     async def send_message(self, response: ChatResponseDTO) -> None:
         pass

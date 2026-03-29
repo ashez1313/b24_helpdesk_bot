@@ -8,4 +8,4 @@ __pycache__
 
 log/*
 *.txt
-companies.json
+chats.json
