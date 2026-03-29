@@ -3,6 +3,7 @@ from typing import Dict, Any
 
 import httpx
 
+from app.application.dto.chat_response_dto import ChatResponseDTO
 from app.application.port.bitrix.bot_client import BitrixBotClientPort
 from app.infrastructure.config.settings import Settings
 from app.infrastructure.http.rate_limiter import RateLimiter
@@ -91,16 +92,21 @@ class BitrixBotClient(BitrixBotClientPort):
 
         await self._call("imbot.v2.Chat.InputAction.notify", payload)
 
-    async def send_message(self, dialog_id: str, message: str):
+    async def send_message(self, response: ChatResponseDTO):
+        """
+        Send message to Bitrix24 chat using ChatResponseDTO.
+        dialog_id is taken from DTO itself.
+        """
+        if not isinstance(response, ChatResponseDTO):
+            raise TypeError("response must be ChatResponseDTO")
+
+        
         payload = {
             "botId": self._bot_id,
             "botToken": self._bot_token,
-            "dialogId": dialog_id,
-            "fields": {
-                "message": message
-            },
+            "dialogId": response.dialog_id,
+            "fields": response.fields()  # message, keyboard, attach
         }
 
         logger.debug(f"sending message payload: {payload}")
-
         await self._call("imbot.v2.Chat.Message.send", payload)

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List
 
+from app.application.dto.chat_response_dto import ChatResponseDTO
 
 class BitrixBotClientPort(ABC):
 
@@ -25,5 +26,5 @@ class BitrixBotClientPort(ABC):
         pass
 
     @abstractmethod
-    async def send_message(self, dialog_id: str, message: str) -> None:
+    async def send_message(self, response: ChatResponseDTO) -> None:
         pass

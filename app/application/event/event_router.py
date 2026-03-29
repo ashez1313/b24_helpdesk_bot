@@ -38,19 +38,22 @@ class EventRouter:
 
         # -- auth
         chat_cfg = self.chat_auth.authenticate(dialog_id)
-
         if not chat_cfg:
-            await bot_client.send_message(
+            from app.application.builder.message_builder import MessageBuilder
+            from app.application.dto.chat_response_dto import ChatResponseDTO
+
+            response = ChatResponseDTO(
                 dialog_id=dialog_id,
-                message="Unauthorized chat. Access denied."
+                text="Unauthorized chat. Access denied."
             )
+            await bot_client.send_message(response)
             return
 
         # -- route by event type
         if isinstance(event, (BotJoinChatEvent, BotMessageAddEvent)):
             response = await self.use_cases.handle_greeting(event, chat_cfg)
-            await bot_client.send_message(dialog_id=response.dialog_id, message=response.text)
+            await bot_client.send_message(response)
 
         elif isinstance(event, BotCommandAddEvent):
             response = await self.use_cases.handle_command(event, chat_cfg)
-            await bot_client.send_message(dialog_id=response.dialog_id, message=response.text)
+            await bot_client.send_message(response)

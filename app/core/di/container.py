@@ -8,6 +8,7 @@ from app.infrastructure.config.chat_auth import ChatAuthenticator
 from app.infrastructure.bitrix.bot_client import BitrixBotClient
 from app.application.event.event_router import EventRouter
 from app.application.event.command.command_factory import CommandFactory
+from app.application.provider.messages_provider import MessagesProvider
 from app.application.use_case.reply_chat_use_case import ReplyChatUseCase
 from app.application.use_case.register_bot_use_case import RegisterBotUseCase
 from app.presentation.fetcher.event_fetcher import EventFetcher
@@ -86,6 +87,12 @@ def build_container():
         lambda c: CommandFactory(),
     )
 
+    # messages provider
+    container.register(
+        "messages_provider",
+        lambda c: MessagesProvider("config/messages.json"),
+    )
+
     # -- auth
 
     # chat auth
@@ -108,7 +115,10 @@ def build_container():
     # reply to chat
     container.register(
         "reply_chat_use_case",
-        lambda c: ReplyChatUseCase(c.resolve("command_factory")),
+        lambda c: ReplyChatUseCase(
+            command_factory=c.resolve("command_factory"),
+            messages_provider=c.resolve("messages_provider")
+        ),
     )
 
     # -- routing

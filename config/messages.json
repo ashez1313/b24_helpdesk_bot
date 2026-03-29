@@ -1,0 +1,36 @@
+{
+    "ru": {
+        "welcome": {
+            "admin": {
+                "text": "👋 Добрый день!\n\nЯ 🤖 Бот Helpdesk системы\n",
+                "attach": "🛠️ Админский чат"
+            },
+            "collab": {
+                "text": "👋 Добрый день!\n\nЯ 🤖 Бот Helpdesk системы\n",
+                "attach": "🏢 Компания: "
+            }
+        },
+        "ticket": {
+            "list_btn": {
+                "text": "📝 Список тикетов"
+            }
+        }
+    },
+    "en": {
+        "welcome": {
+            "admin": {
+                "text": "👋 Welcome!\n\nI'm a Helpdesk System Bot 🤖\n",
+                "attach": "🛠️ Admin chat"
+            },
+            "collab": {
+                "text": "👋 Welcome!\n\nI'm a Helpdesk System Bot 🤖\n",
+                "attach": "🏢 Company: "
+            }
+        },
+        "ticket": {
+            "list_btn": {
+                "text": "📝 Ticket list"
+            }
+        }
+    }
+}
