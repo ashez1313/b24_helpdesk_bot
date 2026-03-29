@@ -6,10 +6,10 @@ from app.application.dto.chat_response_dto import ChatResponseDTO
 from .last_tickets import LastTicketsCommand
 
 class CommandFactory:
-    def __init__(self):
-        self._handlers: dict[str, Callable[[BaseEvent, ChatConfigDTO], ChatResponseDTO]] = {
-            "/last_tickets": LastTicketsCommand().execute
+    def __init__(self, bot_client, settings):
+        self._handlers = {
+            "/last_tickets": LastTicketsCommand(bot_client, settings).execute
         }
 
-    def get_handler(self, command_name: str) -> Optional[Callable]:
+    def get_handler(self, command_name: str):
         return self._handlers.get(command_name)

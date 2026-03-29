@@ -84,7 +84,10 @@ def build_container():
 
     container.register(
         "command_factory",
-        lambda c: CommandFactory(),
+        lambda c: CommandFactory(
+            bot_client=c.resolve("bot_client"),
+            settings=c.resolve("settings"),
+        ),
     )
 
     # messages provider

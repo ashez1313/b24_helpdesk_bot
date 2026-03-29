@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 class BitrixBotClient(BitrixBotClientPort):
     def __init__(self, settings: Settings):
+        self._settings = settings
         self._bot_token = settings.bot_token
         self._bot_id: int | None = None
 
@@ -104,6 +105,28 @@ class BitrixBotClient(BitrixBotClientPort):
             logger.error(f"[Bitrix] Failed to fetch company {company_id}: {e}")
             return None
 
+    async def get_last_tickets(self, company_id: int, limit: int = 5) -> list[dict]:
+        payload = {
+            "entityTypeId": self._settings.tickets_entity_type_id,
+            "filter": {
+                "companyId": company_id
+            },
+            "select": [
+                "id",
+                "title",
+                "stageId",
+                self._settings.tickets_close_date_field
+            ],
+            "order": {
+                "id": "DESC"
+            }
+        }
+
+        result = await self._call("crm.item.list", payload)
+        items = result.get("items", [])
+
+        return items[:limit]
+
     async def send_message(self, response: ChatResponseDTO):
         """
         Send message to Bitrix24 chat using ChatResponseDTO.
@@ -112,7 +135,6 @@ class BitrixBotClient(BitrixBotClientPort):
         if not isinstance(response, ChatResponseDTO):
             raise TypeError("response must be ChatResponseDTO")
 
-        
         payload = {
             "botId": self._bot_id,
             "botToken": self._bot_token,

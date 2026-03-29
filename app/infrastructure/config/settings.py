@@ -22,6 +22,11 @@ class Settings(BaseModel):
         default=None, alias="TICKETS_ENTITY_TYPE_ID"
     )
 
+    tickets_new_stage_ids: list[str] = Field(default_factory=list, alias="TICKETS_NEW_STAGE_IDS")
+    tickets_in_progress_stage_ids: list[str] = Field(default_factory=list, alias="TICKETS_IN_PROGRESS_STAGE_IDS")
+    tickets_done_stage_id: str | None = Field(default=None, alias="TICKETS_DONE_STAGE_ID")
+    tickets_close_date_field: str = Field(default="closedate", alias="TICKETS_CLOSE_DATE_FIELD")
+
     # --- validators ---
 
     @field_validator("bitrix_webhook")
@@ -62,6 +67,17 @@ class Settings(BaseModel):
     def validate_bot_token(cls, v: str | None):
         if not v:
             raise ValueError("BOT_TOKEN is required for bot client")
+        return v
+
+    @field_validator(
+        "tickets_new_stage_ids",
+        "tickets_in_progress_stage_ids",
+        mode="before"
+    )
+    @classmethod
+    def parse_csv_list(cls, v):
+        if isinstance(v, str):
+            return [item.strip() for item in v.split(",") if item.strip()]
         return v
 
     # --- loader ---
