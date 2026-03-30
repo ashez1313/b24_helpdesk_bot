@@ -19,22 +19,61 @@ class MessagesProvider:
         with open(self.path, "r", encoding="utf-8") as f:
             self.messages = json.load(f)
 
-    def get(self, key: str, chat_type: Optional[str] = None, lang: Optional[str] = None) -> Dict[str, Any]:
+    def get(
+        self,
+        key: str,
+        chat_type: Optional[str] = None,
+        lang: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         Returns a dict with at least 'text' and optionally 'attach'.
         """
-        lang = lang or self.lang
-        parts = key.split(".")
-        msg: Any = self.messages.get(lang, {})
-        for p in parts:
-            msg = msg.get(p, {})
-        if chat_type:
-            msg = msg.get(chat_type, msg)
+        msg = self.get_raw(key, chat_type, lang)
+
         if isinstance(msg, str):
             return {"text": msg}
-        elif isinstance(msg, dict):
+
+        if isinstance(msg, dict):
             return {
                 "text": msg.get("text", ""),
                 "attach": msg.get("attach")
             }
+
         return {"text": ""}
+
+    def get_raw(
+        self,
+        key: str,
+        chat_type: Optional[str] = None,
+        lang: Optional[str] = None
+    ) -> Any:
+        lang = lang or self.lang
+        parts = key.split(".")
+
+        msg: Any = self.messages.get(lang, {})
+
+        for p in parts:
+            if not isinstance(msg, dict):
+                return {}
+            msg = msg.get(p, {})
+
+        if chat_type and isinstance(msg, dict):
+            msg = msg.get(chat_type, msg)
+
+        return msg
+
+    def get_text(
+        self,
+        key: str,
+        chat_type: Optional[str] = None,
+        lang: Optional[str] = None
+    ) -> str:
+        msg = self.get_raw(key, chat_type, lang)
+
+        if isinstance(msg, str):
+            return msg
+
+        if isinstance(msg, dict):
+            return msg.get("text", "")
+
+        return ""

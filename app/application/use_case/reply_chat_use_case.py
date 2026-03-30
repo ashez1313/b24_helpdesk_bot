@@ -34,7 +34,7 @@ class ReplyChatUseCase:
 
         dialog_id = event.data.get("chat", {}).get("dialogId")
 
-        msg_data = self.messages_provider.get(
+        msg_data = self.messages_provider.get_raw(
             "welcome", chat_type=chat_cfg.type, lang=lang
         )
 
@@ -51,8 +51,9 @@ class ReplyChatUseCase:
         # --- btns ---
 
         # last tickets
-        last_tickets_btn_text = self.messages_provider.get(
-            "ticket", "last_tickets_btn", lang=lang).get("text", "")
+        last_tickets_btn_text = self.messages_provider.get_text(
+            "ticket.last_tickets_btn", lang=lang
+        )
 
         keyboard = {
             "BUTTONS": [

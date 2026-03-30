@@ -80,20 +80,20 @@ def build_container():
         ),
     )
 
-    # command factory
-
-    container.register(
-        "command_factory",
-        lambda c: CommandFactory(
-            bot_client=c.resolve("bot_client"),
-            settings=c.resolve("settings"),
-        ),
-    )
-
     # messages provider
     container.register(
         "messages_provider",
         lambda c: MessagesProvider("config/messages.json"),
+    )
+
+    # command factory
+    container.register(
+        "command_factory",
+        lambda c: CommandFactory(
+            c.resolve("bot_client"),
+            c.resolve("settings"),
+            c.resolve("messages_provider")
+        ),
     )
 
     # -- auth

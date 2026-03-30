@@ -13,6 +13,36 @@
         "ticket": {
             "last_tickets_btn": {
                 "text": "📝 Последние тикеты"
+            },
+            "last_tickets_label": {
+                "text": "📝 Последние тикеты"
+            },
+            "stage_header": {
+                "text": "Стадия"
+            },
+            "title_header": {
+                "text": "Название"
+            },
+            "close_date_header": {
+                "text": "Дата закрытия"
+            },
+            "stage_new": {
+                "text": "🆕 Новый"
+            },
+            "stage_in_progress": {
+                "text": "⏳ В работе"
+            },
+            "stage_done": {
+                "text": "✅ Выполнен"
+            },
+            "stage_unknown": {
+                "text": "❓ Неизвестная стадия"
+            },
+            "no_tickets_label": {
+                "text": "ℹ️ Список пуст"
+            },
+            "error_no_company_link": {
+                "text": "❌ К чату не привязана компания"
             }
         }
     },
@@ -30,6 +60,27 @@
         "ticket": {
             "last_tickets_btn": {
                 "text": "📝 Last tickets"
+            },
+            "last_tickets_label": {
+                "text": "📝 Last tickets"
+            },
+            "stage_new": {
+                "text": "🆕 New"
+            },
+            "stage_in_progress": {
+                "text": "⏳ In Progress"
+            },
+            "stage_done": {
+                "text": "✅ Done"
+            },
+            "stage_unknown": {
+                "text": "❓ Unknown"
+            },
+            "no_tickets_label": {
+                "text": "ℹ️ No tickets found"
+            },
+            "error_no_company_link": {
+                "text": "❌ Please provide a company link"
             }
         }
     }
